@@ -28,12 +28,39 @@ FORMULA = (
 )
 
 
+REQUIRED_KEYWORDS = ("seed", "voice", "1080x1920")
+MIN_FORMULA_LEN = 1
+MAX_FORMULA_LEN = 1000
+
+
+def validate(formula: str) -> str:
+    """Validate a formula before it is written.
+
+    Rules: non-empty and not blank, 1-1000 chars, and must contain the
+    required lock keywords ("seed", "voice", "1080x1920") so the
+    character, sound and quality locks are never silently dropped.
+    Returns the formula unchanged when it passes; raises ValueError
+    with a precise reason otherwise.
+    """
+    if not isinstance(formula, str) or not formula.strip():
+        raise ValueError("formula must be a non-empty string")
+    if not MIN_FORMULA_LEN <= len(formula) <= MAX_FORMULA_LEN:
+        raise ValueError(
+            f"formula must be {MIN_FORMULA_LEN}-{MAX_FORMULA_LEN} chars, "
+            f"got {len(formula)}"
+        )
+    missing = [kw for kw in REQUIRED_KEYWORDS if kw not in formula]
+    if missing:
+        raise ValueError(f"formula missing required keywords: {', '.join(missing)}")
+    return formula
+
+
 def main() -> None:
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(FORMULA)
+        f.write(validate(FORMULA))
 
 
 if __name__ == "__main__":
